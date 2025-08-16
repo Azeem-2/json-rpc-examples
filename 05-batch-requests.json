@@ -1,0 +1,126 @@
+{
+  "description": "JSON-RPC 2.0 Batch Requests - Sending Multiple Calls",
+  "explanation": "Batch requests allow sending multiple JSON-RPC calls in a single request, improving efficiency",
+  "examples": [
+    {
+      "title": "1. Simple Batch Request - All Successful",
+      "request": [
+        {"jsonrpc": "2.0", "method": "sum", "params": [1, 2, 3], "id": "1"},
+        {"jsonrpc": "2.0", "method": "subtract", "params": [42, 23], "id": "2"},
+        {"jsonrpc": "2.0", "method": "multiply", "params": [7, 8], "id": "3"}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": 6, "id": "1"},
+        {"jsonrpc": "2.0", "result": 19, "id": "2"},
+        {"jsonrpc": "2.0", "result": 56, "id": "3"}
+      ]
+    },
+    {
+      "title": "2. Batch with Notifications",
+      "request": [
+        {"jsonrpc": "2.0", "method": "update", "params": ["user", 5]},
+        {"jsonrpc": "2.0", "method": "get_user", "params": [5], "id": "1"},
+        {"jsonrpc": "2.0", "method": "log_event", "params": {"event": "user_accessed"}}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": {"id": 5, "name": "John Doe"}, "id": "1"}
+      ],
+      "note": "Notifications (requests without 'id') don't generate responses"
+    },
+    {
+      "title": "3. Mixed Success and Error Responses",
+      "request": [
+        {"jsonrpc": "2.0", "method": "get_data", "id": 1},
+        {"jsonrpc": "2.0", "method": "invalid_method", "id": 2},
+        {"jsonrpc": "2.0", "method": "divide", "params": [10, 0], "id": 3},
+        {"jsonrpc": "2.0", "method": "echo", "params": ["test"], "id": 4}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": {"data": "sample"}, "id": 1},
+        {"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found"}, "id": 2},
+        {"jsonrpc": "2.0", "error": {"code": -32603, "message": "Internal error", "data": "Division by zero"}, "id": 3},
+        {"jsonrpc": "2.0", "result": "test", "id": 4}
+      ]
+    },
+    {
+      "title": "4. Large Batch Operation",
+      "request": [
+        {"jsonrpc": "2.0", "method": "create_user", "params": {"name": "User1", "email": "user1@example.com"}, "id": "batch-1"},
+        {"jsonrpc": "2.0", "method": "create_user", "params": {"name": "User2", "email": "user2@example.com"}, "id": "batch-2"},
+        {"jsonrpc": "2.0", "method": "create_user", "params": {"name": "User3", "email": "user3@example.com"}, "id": "batch-3"},
+        {"jsonrpc": "2.0", "method": "create_user", "params": {"name": "User4", "email": "user4@example.com"}, "id": "batch-4"},
+        {"jsonrpc": "2.0", "method": "create_user", "params": {"name": "User5", "email": "user5@example.com"}, "id": "batch-5"}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": {"user_id": 101, "status": "created"}, "id": "batch-1"},
+        {"jsonrpc": "2.0", "result": {"user_id": 102, "status": "created"}, "id": "batch-2"},
+        {"jsonrpc": "2.0", "result": {"user_id": 103, "status": "created"}, "id": "batch-3"},
+        {"jsonrpc": "2.0", "result": {"user_id": 104, "status": "created"}, "id": "batch-4"},
+        {"jsonrpc": "2.0", "result": {"user_id": 105, "status": "created"}, "id": "batch-5"}
+      ]
+    },
+    {
+      "title": "5. All Notifications Batch (No Response)",
+      "request": [
+        {"jsonrpc": "2.0", "method": "log", "params": {"level": "info", "message": "Process started"}},
+        {"jsonrpc": "2.0", "method": "log", "params": {"level": "debug", "message": "Connecting to database"}},
+        {"jsonrpc": "2.0", "method": "log", "params": {"level": "info", "message": "Process completed"}}
+      ],
+      "response": null,
+      "note": "When all requests are notifications, the server returns nothing (not even an empty array)"
+    },
+    {
+      "title": "6. Dependent Operations in Batch",
+      "request": [
+        {"jsonrpc": "2.0", "method": "start_transaction", "id": "tx-1"},
+        {"jsonrpc": "2.0", "method": "debit_account", "params": {"account": "ACC001", "amount": 100}, "id": "tx-2"},
+        {"jsonrpc": "2.0", "method": "credit_account", "params": {"account": "ACC002", "amount": 100}, "id": "tx-3"},
+        {"jsonrpc": "2.0", "method": "commit_transaction", "id": "tx-4"}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": {"transaction_id": "TXN123456"}, "id": "tx-1"},
+        {"jsonrpc": "2.0", "result": {"success": true, "balance": 900}, "id": "tx-2"},
+        {"jsonrpc": "2.0", "result": {"success": true, "balance": 1100}, "id": "tx-3"},
+        {"jsonrpc": "2.0", "result": {"committed": true, "timestamp": "2024-01-15T10:30:00Z"}, "id": "tx-4"}
+      ],
+      "warning": "Batch requests are processed in parallel by default. Use with caution for dependent operations."
+    },
+    {
+      "title": "7. Invalid Batch Request",
+      "request": [
+        1, 2, 3
+      ],
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32600,
+          "message": "Invalid Request",
+          "data": "Batch must contain valid JSON-RPC request objects"
+        },
+        "id": null
+      }
+    },
+    {
+      "title": "8. Empty Batch Request",
+      "request": [],
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32600,
+          "message": "Invalid Request",
+          "data": "Batch cannot be empty"
+        },
+        "id": null
+      }
+    }
+  ],
+  "best_practices": {
+    "1": "Use batching to reduce network overhead for multiple calls",
+    "2": "Keep batch sizes reasonable (typically < 100 requests)",
+    "3": "Include unique IDs for each request to match responses",
+    "4": "Be aware that batch requests may be processed in parallel",
+    "5": "Handle partial failures gracefully",
+    "6": "Consider using notifications for fire-and-forget operations",
+    "7": "Response order may not match request order - use IDs to correlate"
+  }
+}

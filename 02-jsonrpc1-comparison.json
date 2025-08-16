@@ -1,0 +1,81 @@
+{
+  "description": "JSON-RPC 1.0 Examples - Comparing with JSON-RPC 2.0",
+  "note": "JSON-RPC 1.0 is older and lacks some features of 2.0",
+  "examples": [
+    {
+      "title": "1. Basic Method Call - JSON-RPC 1.0",
+      "request": {
+        "method": "echo",
+        "params": ["Hello World"],
+        "id": 1
+      },
+      "response": {
+        "result": "Hello World",
+        "error": null,
+        "id": 1
+      },
+      "differences": "No 'jsonrpc' version field, response contains both 'result' and 'error' fields"
+    },
+    {
+      "title": "2. Method with Multiple Parameters - JSON-RPC 1.0",
+      "request": {
+        "method": "add",
+        "params": [2, 3],
+        "id": 2
+      },
+      "response": {
+        "result": 5,
+        "error": null,
+        "id": 2
+      },
+      "note": "JSON-RPC 1.0 only supports positional parameters, not named parameters"
+    },
+    {
+      "title": "3. Notification in JSON-RPC 1.0",
+      "request": {
+        "method": "notify",
+        "params": ["some event"],
+        "id": null
+      },
+      "response": null,
+      "note": "In JSON-RPC 1.0, notifications have id: null"
+    },
+    {
+      "title": "4. Error Response - JSON-RPC 1.0",
+      "request": {
+        "method": "divide",
+        "params": [10, 0],
+        "id": 3
+      },
+      "response": {
+        "result": null,
+        "error": {
+          "code": -32603,
+          "message": "Internal error",
+          "data": "Division by zero"
+        },
+        "id": 3
+      }
+    },
+    {
+      "title": "5. System Methods - JSON-RPC 1.0",
+      "request": {
+        "method": "system.listMethods",
+        "params": [],
+        "id": 4
+      },
+      "response": {
+        "result": ["echo", "add", "subtract", "multiply", "divide", "system.listMethods"],
+        "error": null,
+        "id": 4
+      }
+    }
+  ],
+  "key_differences": {
+    "version_field": "JSON-RPC 2.0 has 'jsonrpc': '2.0' field",
+    "parameters": "2.0 supports both positional and named parameters",
+    "response": "2.0 response contains either 'result' OR 'error', not both",
+    "notifications": "2.0 notifications don't have 'id' field at all",
+    "transport": "1.0 often tied to specific transport (HTTP), 2.0 is transport-agnostic"
+  }
+}

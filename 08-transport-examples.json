@@ -1,0 +1,160 @@
+{
+  "description": "JSON-RPC 2.0 Transport Examples - Protocol is Transport-Agnostic",
+  "explanation": "JSON-RPC 2.0 can work over any transport. Here are examples for common transports.",
+  
+  "transports": [
+    {
+      "name": "1. Raw TCP Socket",
+      "description": "Direct TCP connection, most efficient for persistent connections",
+      "example_request": "{\"jsonrpc\": \"2.0\", \"method\": \"echo\", \"params\": [\"Hello\"], \"id\": 1}",
+      "example_response": "{\"jsonrpc\": \"2.0\", \"result\": \"Hello\", \"id\": 1}",
+      "pros": ["Low overhead", "Persistent connection", "Bidirectional"],
+      "cons": ["No built-in security", "Firewall issues", "Need custom framing"],
+      "use_cases": ["Internal services", "High-performance systems", "Real-time applications"]
+    },
+    
+    {
+      "name": "2. HTTP/HTTPS",
+      "description": "Most common transport, works through firewalls",
+      "http_request": {
+        "method": "POST",
+        "url": "/jsonrpc",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Content-Length": "67"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"method\": \"getData\", \"params\": [], \"id\": \"abc\"}"
+      },
+      "http_response": {
+        "status": "200 OK",
+        "headers": {
+          "Content-Type": "application/json",
+          "Content-Length": "56"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"result\": {\"data\": \"value\"}, \"id\": \"abc\"}"
+      },
+      "curl_example": "curl -X POST http://api.example.com/jsonrpc -H \"Content-Type: application/json\" -d '{\"jsonrpc\":\"2.0\",\"method\":\"echo\",\"params\":[\"test\"],\"id\":1}'",
+      "pros": ["Firewall friendly", "HTTPS security", "Wide support", "Standard authentication"],
+      "cons": ["Higher overhead", "Connection per request", "Not bidirectional"],
+      "use_cases": ["Public APIs", "Web services", "Cross-domain requests"]
+    },
+    
+    {
+      "name": "3. WebSocket",
+      "description": "Full-duplex communication over a single TCP connection",
+      "connection": "ws://example.com:8080/jsonrpc",
+      "client_message": "{\"jsonrpc\": \"2.0\", \"method\": \"subscribe\", \"params\": [\"events\"], \"id\": 1}",
+      "server_message": "{\"jsonrpc\": \"2.0\", \"result\": {\"subscription_id\": \"sub123\"}, \"id\": 1}",
+      "server_notification": "{\"jsonrpc\": \"2.0\", \"method\": \"event\", \"params\": {\"type\": \"update\", \"data\": \"...\"}}",
+      "pros": ["Bidirectional", "Low latency", "Push notifications", "Persistent connection"],
+      "cons": ["Complex implementation", "Proxy issues", "Connection management"],
+      "use_cases": ["Real-time updates", "Chat applications", "Live data feeds", "Gaming"]
+    },
+    
+    {
+      "name": "4. Unix Domain Socket",
+      "description": "High-performance local IPC",
+      "socket_path": "/tmp/jsonrpc.sock",
+      "example": {
+        "request": "{\"jsonrpc\": \"2.0\", \"method\": \"processData\", \"params\": {\"data\": \"...\", \"format\": \"json\"}, \"id\": 42}",
+        "response": "{\"jsonrpc\": \"2.0\", \"result\": {\"processed\": true, \"items\": 100}, \"id\": 42}"
+      },
+      "pros": ["Very fast", "No network overhead", "Secure (local only)", "File permissions"],
+      "cons": ["Local only", "Platform specific", "No remote access"],
+      "use_cases": ["Local services", "Microservices on same host", "Database connections"]
+    },
+    
+    {
+      "name": "5. Named Pipes (Windows)",
+      "description": "Windows IPC mechanism",
+      "pipe_name": "\\\\.\\pipe\\jsonrpc",
+      "example": {
+        "request": "{\"jsonrpc\": \"2.0\", \"method\": \"getSystemInfo\", \"id\": 1}",
+        "response": "{\"jsonrpc\": \"2.0\", \"result\": {\"os\": \"Windows\", \"version\": \"10\"}, \"id\": 1}"
+      },
+      "pros": ["Windows native", "Secure", "Fast for local IPC"],
+      "cons": ["Windows only", "Limited to local machine"],
+      "use_cases": ["Windows services", "Local Windows applications"]
+    },
+    
+    {
+      "name": "6. Message Queue (AMQP/RabbitMQ)",
+      "description": "Asynchronous message passing",
+      "queue_setup": {
+        "request_queue": "rpc_requests",
+        "response_queue": "rpc_responses",
+        "correlation_id": "unique-request-id"
+      },
+      "message": {
+        "properties": {
+          "reply_to": "rpc_responses",
+          "correlation_id": "req-123"
+        },
+        "body": "{\"jsonrpc\": \"2.0\", \"method\": \"processJob\", \"params\": {\"job_id\": 456}, \"id\": \"req-123\"}"
+      },
+      "pros": ["Decoupled", "Reliable", "Scalable", "Load balancing"],
+      "cons": ["Complex setup", "Higher latency", "Additional infrastructure"],
+      "use_cases": ["Microservices", "Distributed systems", "Background jobs"]
+    },
+    
+    {
+      "name": "7. Redis Pub/Sub",
+      "description": "Using Redis for RPC communication",
+      "channels": {
+        "request": "jsonrpc:requests",
+        "response": "jsonrpc:response:{client_id}"
+      },
+      "example": {
+        "publish": "PUBLISH jsonrpc:requests '{\"jsonrpc\":\"2.0\",\"method\":\"cache.get\",\"params\":[\"key1\"],\"id\":1}'",
+        "subscribe": "SUBSCRIBE jsonrpc:response:client123"
+      },
+      "pros": ["Fast", "Simple setup", "Pub/sub support"],
+      "cons": ["Requires Redis", "Not persistent", "Fire-and-forget"],
+      "use_cases": ["Caching layer", "Real-time notifications", "Session management"]
+    },
+    
+    {
+      "name": "8. gRPC with JSON",
+      "description": "Using gRPC transport with JSON encoding instead of protobuf",
+      "note": "While gRPC typically uses protobuf, it can be configured to use JSON",
+      "example": {
+        "service": "JsonRpcService",
+        "method": "Execute",
+        "request": "{\"jsonrpc\": \"2.0\", \"method\": \"grpcMethod\", \"params\": [], \"id\": 1}"
+      },
+      "pros": ["HTTP/2", "Streaming", "Strong typing available"],
+      "cons": ["Complex", "Overkill for simple RPC"],
+      "use_cases": ["When gRPC infrastructure exists", "Need streaming + JSON-RPC"]
+    }
+  ],
+  
+  "transport_selection_guide": {
+    "questions": [
+      "Is it for local or remote communication?",
+      "Do you need bidirectional communication?",
+      "What are your latency requirements?",
+      "Do you need to traverse firewalls?",
+      "Is security/encryption required?",
+      "Do you need message persistence?",
+      "What's your expected message volume?"
+    ],
+    "recommendations": {
+      "local_high_performance": "Unix Domain Socket",
+      "public_api": "HTTPS",
+      "real_time_web": "WebSocket",
+      "microservices": "TCP or Message Queue",
+      "high_volume_async": "Message Queue (RabbitMQ/Kafka)",
+      "simple_internal": "Raw TCP"
+    }
+  },
+  
+  "implementation_notes": {
+    "framing": "For stream transports (TCP, Unix), consider using newline delimiters, length-prefix, or netstrings",
+    "keepalive": "Implement ping/pong for persistent connections",
+    "reconnection": "Add automatic reconnection logic for network transports",
+    "compression": "Consider gzip for large payloads over HTTP",
+    "batching": "All transports can support batch requests",
+    "security": "Always use TLS/SSL for network transports in production"
+  }
+}

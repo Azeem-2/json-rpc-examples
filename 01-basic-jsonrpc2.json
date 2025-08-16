@@ -1,0 +1,73 @@
+{
+  "description": "Basic JSON-RPC 2.0 Examples - Simple is Better",
+  "examples": [
+    {
+      "title": "1. Simple Method Call with Positional Parameters",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "subtract",
+        "params": [42, 23],
+        "id": 1
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": 19,
+        "id": 1
+      }
+    },
+    {
+      "title": "2. Method Call with Named Parameters",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "subtract",
+        "params": {
+          "minuend": 42,
+          "subtrahend": 23
+        },
+        "id": 2
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": 19,
+        "id": 2
+      }
+    },
+    {
+      "title": "3. Notification (no response expected)",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "update",
+        "params": ["user", 5]
+      },
+      "response": null,
+      "note": "Notifications don't have an 'id' field and don't expect a response"
+    },
+    {
+      "title": "4. Method Call without Parameters",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "get_data",
+        "id": 3
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": ["hello", 5],
+        "id": 3
+      }
+    },
+    {
+      "title": "5. String ID Example",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "echo",
+        "params": ["Hello JSON-RPC"],
+        "id": "unique-id-123"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": "Hello JSON-RPC",
+        "id": "unique-id-123"
+      }
+    }
+  ]
+}

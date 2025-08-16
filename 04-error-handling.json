@@ -1,0 +1,209 @@
+{
+  "description": "JSON-RPC 2.0 Error Handling - Standard and Custom Errors",
+  "standard_error_codes": {
+    "-32700": "Parse error - Invalid JSON was received",
+    "-32600": "Invalid Request - JSON sent is not a valid Request object",
+    "-32601": "Method not found - The method does not exist",
+    "-32602": "Invalid params - Invalid method parameter(s)",
+    "-32603": "Internal error - Internal JSON-RPC error",
+    "-32000 to -32099": "Server error - Reserved for implementation-defined server-errors"
+  },
+  "examples": [
+    {
+      "title": "1. Parse Error - Invalid JSON",
+      "request_raw": "{\"jsonrpc\": \"2.0\", \"method\": \"test, \"id\": 1}",
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32700,
+          "message": "Parse error",
+          "data": "Unexpected end of JSON input"
+        },
+        "id": null
+      }
+    },
+    {
+      "title": "2. Invalid Request - Missing Required Fields",
+      "request": {
+        "method": "test"
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32600,
+          "message": "Invalid Request",
+          "data": "Missing 'jsonrpc' field"
+        },
+        "id": null
+      }
+    },
+    {
+      "title": "3. Method Not Found",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "nonexistent_method",
+        "params": [],
+        "id": 1
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32601,
+          "message": "Method not found",
+          "data": "The method 'nonexistent_method' is not available"
+        },
+        "id": 1
+      }
+    },
+    {
+      "title": "4. Invalid Parameters - Wrong Type",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "divide",
+        "params": ["ten", 2],
+        "id": 2
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32602,
+          "message": "Invalid params",
+          "data": {
+            "error": "Type error",
+            "expected": "number",
+            "received": "string",
+            "parameter": 0
+        }
+        },
+        "id": 2
+      }
+    },
+    {
+      "title": "5. Invalid Parameters - Missing Required",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "create_user",
+        "params": {
+          "name": "John"
+        },
+        "id": 3
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32602,
+          "message": "Invalid params",
+          "data": "Missing required parameter: 'email'"
+        },
+        "id": 3
+      }
+    },
+    {
+      "title": "6. Internal Error",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "get_data",
+        "params": [],
+        "id": 4
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32603,
+          "message": "Internal error",
+          "data": "Database connection failed"
+        },
+        "id": 4
+      }
+    },
+    {
+      "title": "7. Custom Application Error",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "withdraw",
+        "params": {
+          "account": "12345",
+          "amount": 1000
+        },
+        "id": 5
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 1001,
+          "message": "Insufficient funds",
+          "data": {
+            "available_balance": 500,
+            "requested_amount": 1000
+          }
+        },
+        "id": 5
+      }
+    },
+    {
+      "title": "8. Server Error - Rate Limit",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "api_call",
+        "params": [],
+        "id": 6
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": -32050,
+          "message": "Rate limit exceeded",
+          "data": {
+            "retry_after": 60,
+            "limit": "100 requests per minute"
+          }
+        },
+        "id": 6
+      }
+    },
+    {
+      "title": "9. Authentication Error",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "protected_method",
+        "params": {},
+        "id": 7
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "error": {
+          "code": 401,
+          "message": "Unauthorized",
+          "data": "Valid authentication token required"
+        },
+        "id": 7
+      }
+    },
+    {
+      "title": "10. Batch Request with Mixed Results",
+      "request": [
+        {"jsonrpc": "2.0", "method": "sum", "params": [1,2,3], "id": "1"},
+        {"jsonrpc": "2.0", "method": "notify", "params": [7]},
+        {"jsonrpc": "2.0", "method": "subtract", "params": [42,23], "id": "2"},
+        {"jsonrpc": "2.0", "method": "foo", "id": "3"},
+        {"jsonrpc": "2.0", "method": "get_data", "id": "4"}
+      ],
+      "response": [
+        {"jsonrpc": "2.0", "result": 6, "id": "1"},
+        {"jsonrpc": "2.0", "result": 19, "id": "2"},
+        {"jsonrpc": "2.0", "error": {"code": -32601, "message": "Method not found"}, "id": "3"},
+        {"jsonrpc": "2.0", "error": {"code": -32603, "message": "Internal error"}, "id": "4"}
+      ],
+      "note": "No response for notification (2nd request)"
+    }
+  ],
+  "error_handling_best_practices": {
+    "1": "Always include appropriate error codes",
+    "2": "Provide meaningful error messages",
+    "3": "Use 'data' field for additional error context",
+    "4": "Maintain consistent error structure",
+    "5": "Document custom error codes",
+    "6": "Handle errors gracefully on both client and server",
+    "7": "Log errors for debugging but don't expose sensitive info"
+  }
+}

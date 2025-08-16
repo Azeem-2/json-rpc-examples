@@ -1,0 +1,186 @@
+{
+  "description": "JSON-RPC 2.0 - Different Parameter Types and Data Structures",
+  "examples": [
+    {
+      "title": "1. Positional Parameters - Array",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "create_user",
+        "params": ["John Doe", 30, "john@example.com"],
+        "id": 1
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "user_id": 12345,
+          "status": "created"
+        },
+        "id": 1
+      }
+    },
+    {
+      "title": "2. Named Parameters - Object",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "create_user",
+        "params": {
+          "name": "Jane Smith",
+          "age": 25,
+          "email": "jane@example.com",
+          "is_admin": false
+        },
+        "id": 2
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "user_id": 12346,
+          "status": "created"
+        },
+        "id": 2
+      }
+    },
+    {
+      "title": "3. Complex Nested Objects",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "update_profile",
+        "params": {
+          "user_id": 12345,
+          "profile": {
+            "personal": {
+              "first_name": "John",
+              "last_name": "Doe",
+              "date_of_birth": "1993-05-15"
+            },
+            "contact": {
+              "emails": ["john@work.com", "john@personal.com"],
+              "phones": {
+                "home": "+1-555-0100",
+                "mobile": "+1-555-0101"
+              }
+            },
+            "preferences": {
+              "newsletter": true,
+              "notifications": {
+                "email": true,
+                "sms": false,
+                "push": true
+              }
+            }
+          }
+        },
+        "id": 3
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "success": true,
+          "updated_fields": ["personal", "contact", "preferences"]
+        },
+        "id": 3
+      }
+    },
+    {
+      "title": "4. Array of Objects",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "bulk_insert",
+        "params": {
+          "table": "products",
+          "records": [
+            {"name": "Product A", "price": 19.99, "stock": 100},
+            {"name": "Product B", "price": 29.99, "stock": 50},
+            {"name": "Product C", "price": 39.99, "stock": 75}
+          ]
+        },
+        "id": 4
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "inserted": 3,
+          "ids": [101, 102, 103]
+        },
+        "id": 4
+      }
+    },
+    {
+      "title": "5. Mixed Data Types",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "process_data",
+        "params": {
+          "string_val": "Hello JSON-RPC",
+          "number_val": 42.5,
+          "integer_val": 100,
+          "boolean_val": true,
+          "null_val": null,
+          "array_val": [1, 2, 3, "four", false],
+          "object_val": {"key": "value"},
+          "unicode_val": "Hello 世界 🌍"
+        },
+        "id": 5
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "processed": true,
+          "type_count": 8
+        },
+        "id": 5
+      }
+    },
+    {
+      "title": "6. Optional Parameters with Defaults",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "search",
+        "params": {
+          "query": "json-rpc",
+          "limit": 10
+        },
+        "id": 6
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "results": ["result1", "result2"],
+          "total": 2,
+          "page": 1,
+          "limit": 10
+        },
+        "id": 6
+      },
+      "note": "Server uses defaults for missing optional parameters like 'page', 'sort_by', etc."
+    },
+    {
+      "title": "7. Base64 Encoded Binary Data",
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "upload_file",
+        "params": {
+          "filename": "document.pdf",
+          "content": "JVBERi0xLjQKJeLjz9MKNCAwIG9iago8PC9MZW5ndGgg...",
+          "mime_type": "application/pdf"
+        },
+        "id": 7
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "result": {
+          "file_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+          "size": 2048,
+          "checksum": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "id": 7
+      }
+    }
+  ],
+  "notes": {
+    "json_types": "JSON supports: string, number, boolean, null, object, array",
+    "unicode": "JSON and JSON-RPC support Unicode by default",
+    "binary": "Binary data should be encoded (typically Base64) as JSON doesn't support raw binary",
+    "parameter_style": "Choose positional params for ordered arguments, named params for clarity and optional parameters"
+  }
+}

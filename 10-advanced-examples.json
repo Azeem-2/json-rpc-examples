@@ -1,0 +1,379 @@
+{
+  "description": "Advanced JSON-RPC 2.0 Examples - Extensions and Real-World Use Cases",
+  
+  "service_description": {
+    "title": "Service Description / Introspection",
+    "explanation": "Methods for discovering available RPC methods and their signatures",
+    "examples": [
+      {
+        "method": "rpc.discover",
+        "request": {
+          "jsonrpc": "2.0",
+          "method": "rpc.discover",
+          "id": 1
+        },
+        "response": {
+          "jsonrpc": "2.0",
+          "result": {
+            "name": "Example API",
+            "version": "1.0.0",
+            "methods": {
+              "echo": {
+                "description": "Echo back the input",
+                "params": [{"name": "message", "type": "string"}],
+                "returns": {"type": "string"}
+              },
+              "user.create": {
+                "description": "Create a new user",
+                "params": [
+                  {"name": "email", "type": "string", "required": true},
+                  {"name": "name", "type": "string", "required": true},
+                  {"name": "role", "type": "string", "required": false, "default": "user"}
+                ],
+                "returns": {"type": "object", "properties": {"id": "integer", "status": "string"}}
+              }
+            }
+          },
+          "id": 1
+        }
+      }
+    ]
+  },
+  
+  "authentication": {
+    "title": "Authentication Examples",
+    "examples": [
+      {
+        "name": "JWT Token Authentication",
+        "initial_auth": {
+          "jsonrpc": "2.0",
+          "method": "auth.login",
+          "params": {
+            "username": "user@example.com",
+            "password": "secure_password"
+          },
+          "id": "auth-1"
+        },
+        "auth_response": {
+          "jsonrpc": "2.0",
+          "result": {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "expires_in": 3600
+          },
+          "id": "auth-1"
+        },
+        "authenticated_request": {
+          "jsonrpc": "2.0",
+          "method": "user.profile",
+          "params": {
+            "__auth_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "id": 2
+        }
+      },
+      {
+        "name": "API Key Authentication",
+        "request": {
+          "jsonrpc": "2.0",
+          "method": "data.fetch",
+          "params": {
+            "__api_key": "sk_live_abc123xyz",
+            "dataset": "users"
+          },
+          "id": 1
+        }
+      }
+    ]
+  },
+  
+  "pagination": {
+    "title": "Pagination Pattern",
+    "request": {
+      "jsonrpc": "2.0",
+      "method": "records.list",
+      "params": {
+        "page": 2,
+        "per_page": 20,
+        "sort": "created_at",
+        "order": "desc"
+      },
+      "id": 1
+    },
+    "response": {
+      "jsonrpc": "2.0",
+      "result": {
+        "data": ["...array of records..."],
+        "pagination": {
+          "page": 2,
+          "per_page": 20,
+          "total": 150,
+          "total_pages": 8,
+          "has_next": true,
+          "has_prev": true
+        }
+      },
+      "id": 1
+    }
+  },
+  
+  "file_operations": {
+    "title": "File Upload/Download",
+    "examples": [
+      {
+        "name": "File Upload (Base64)",
+        "request": {
+          "jsonrpc": "2.0",
+          "method": "file.upload",
+          "params": {
+            "filename": "report.pdf",
+            "content_type": "application/pdf",
+            "content": "JVBERi0xLjQKJeLjz9MK...",
+            "encoding": "base64"
+          },
+          "id": "upload-1"
+        },
+        "response": {
+          "jsonrpc": "2.0",
+          "result": {
+            "file_id": "f123456",
+            "url": "https://storage.example.com/files/f123456",
+            "size": 102400,
+            "checksum": "sha256:abcd1234..."
+          },
+          "id": "upload-1"
+        }
+      },
+      {
+        "name": "Chunked Upload",
+        "requests": [
+          {
+            "jsonrpc": "2.0",
+            "method": "file.upload.init",
+            "params": {
+              "filename": "large_video.mp4",
+              "total_size": 104857600,
+              "chunk_size": 1048576
+            },
+            "id": 1
+          },
+          {
+            "jsonrpc": "2.0",
+            "method": "file.upload.chunk",
+            "params": {
+              "upload_id": "up_xyz789",
+              "chunk_number": 1,
+              "content": "..."
+            },
+            "id": 2
+          },
+          {
+            "jsonrpc": "2.0",
+            "method": "file.upload.complete",
+            "params": {
+              "upload_id": "up_xyz789"
+            },
+            "id": 3
+          }
+        ]
+      }
+    ]
+  },
+  
+  "streaming": {
+    "title": "Streaming/Subscription Pattern",
+    "subscribe_request": {
+      "jsonrpc": "2.0",
+      "method": "events.subscribe",
+      "params": {
+        "channels": ["orders", "payments"],
+        "filters": {
+          "status": ["pending", "processing"]
+        }
+      },
+      "id": "sub-1"
+    },
+    "subscribe_response": {
+      "jsonrpc": "2.0",
+      "result": {
+        "subscription_id": "sub_abc123",
+        "channels": ["orders", "payments"]
+      },
+      "id": "sub-1"
+    },
+    "event_notification": {
+      "jsonrpc": "2.0",
+      "method": "events.notify",
+      "params": {
+        "subscription_id": "sub_abc123",
+        "event": {
+          "type": "order.created",
+          "data": {
+            "order_id": "ord_789",
+            "amount": 99.99
+          },
+          "timestamp": "2024-01-15T10:30:00Z"
+        }
+      }
+    }
+  },
+  
+  "transaction_pattern": {
+    "title": "Database Transaction Pattern",
+    "batch_request": [
+      {"jsonrpc": "2.0", "method": "tx.begin", "id": 1},
+      {"jsonrpc": "2.0", "method": "db.insert", "params": {"table": "orders", "data": {"...": "..."}}, "id": 2},
+      {"jsonrpc": "2.0", "method": "db.update", "params": {"table": "inventory", "where": {"id": 5}, "set": {"stock": 99}}, "id": 3},
+      {"jsonrpc": "2.0", "method": "tx.commit", "id": 4}
+    ],
+    "rollback_on_error": {
+      "jsonrpc": "2.0",
+      "method": "tx.rollback",
+      "params": {"transaction_id": "tx_123"},
+      "id": 5
+    }
+  },
+  
+  "real_world_examples": {
+    "blockchain_rpc": {
+      "title": "Ethereum JSON-RPC",
+      "examples": [
+        {
+          "name": "Get Block Number",
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "eth_blockNumber",
+            "params": [],
+            "id": 1
+          },
+          "response": {
+            "jsonrpc": "2.0",
+            "result": "0x5bad55",
+            "id": 1
+          }
+        },
+        {
+          "name": "Send Transaction",
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "eth_sendTransaction",
+            "params": [{
+              "from": "0xb60e8dd61c5d32be8058bb8eb970870f07233155",
+              "to": "0xd46e8dd67c5d32be8058bb8eb970870f07244567",
+              "gas": "0x76c0",
+              "gasPrice": "0x9184e72a000",
+              "value": "0x9184e72a",
+              "data": "0x0"
+            }],
+            "id": 2
+          }
+        }
+      ]
+    },
+    
+    "language_server_protocol": {
+      "title": "LSP (Language Server Protocol)",
+      "note": "LSP uses JSON-RPC for IDE communications",
+      "initialize": {
+        "jsonrpc": "2.0",
+        "method": "initialize",
+        "params": {
+          "processId": 1234,
+          "rootUri": "file:///workspace",
+          "capabilities": {
+            "textDocument": {
+              "completion": {
+                "completionItem": {
+                  "snippetSupport": true
+                }
+              }
+            }
+          }
+        },
+        "id": 1
+      },
+      "completion_request": {
+        "jsonrpc": "2.0",
+        "method": "textDocument/completion",
+        "params": {
+          "textDocument": {
+            "uri": "file:///workspace/main.py"
+          },
+          "position": {
+            "line": 10,
+            "character": 5
+          }
+        },
+        "id": 2
+      }
+    },
+    
+    "bitcoin_core": {
+      "title": "Bitcoin Core RPC",
+      "examples": [
+        {
+          "name": "Get Blockchain Info",
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "getblockchaininfo",
+            "params": [],
+            "id": 1
+          }
+        },
+        {
+          "name": "Get New Address",
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "getnewaddress",
+            "params": ["my_label", "bech32"],
+            "id": 2
+          }
+        }
+      ]
+    }
+  },
+  
+  "extensions": {
+    "service_description": {
+      "description": "Standardized way to discover API capabilities",
+      "methods": ["rpc.discover", "rpc.describe", "rpc.listMethods"]
+    },
+    "batch_extensions": {
+      "description": "Extensions for batch processing",
+      "parallel_batch": "Execute all requests in parallel",
+      "sequential_batch": "Execute requests in order",
+      "transactional_batch": "All succeed or all fail"
+    },
+    "compression": {
+      "description": "Compression for large payloads",
+      "header": "Content-Encoding: gzip",
+      "note": "Compress JSON body for large requests/responses"
+    }
+  },
+  
+  "best_practices": {
+    "versioning": {
+      "options": [
+        "Include version in method name: 'v2.users.list'",
+        "Use separate endpoints: '/api/v2/jsonrpc'",
+        "Version parameter: {'version': '2.0', 'method': 'users.list'}"
+      ]
+    },
+    "error_handling": {
+      "tips": [
+        "Use consistent error codes across your API",
+        "Include request ID in error logs",
+        "Provide actionable error messages",
+        "Use error data field for additional context"
+      ]
+    },
+    "security": {
+      "recommendations": [
+        "Always use HTTPS in production",
+        "Implement rate limiting",
+        "Validate and sanitize all inputs",
+        "Use authentication tokens, not passwords in requests",
+        "Implement request signing for sensitive operations"
+      ]
+    }
+  }
+}
